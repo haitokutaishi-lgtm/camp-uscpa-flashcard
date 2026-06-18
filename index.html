@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USCPA FAR フラッシュカード | CAMP</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0D1B2A;
+  color: #FFFFFF;
+  font-family: 'Hiragino Sans', 'Meiryo', Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 40px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 620px;
+}
+
+.header h1 {
+  color: #C9A84C;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.header p {
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  max-width: 620px;
+  background: #1A2F45;
+  height: 4px;
+  border-radius: 2px;
+  margin-bottom: 10px;
+}
+
+.progress-bar {
+  height: 4px;
+  background: #C9A84C;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.counter {
+  color: #94A3B8;
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 18px;
+  max-width: 620px;
+  width: 100%;
+}
+
+.cat-btn {
+  background: #1A2F45;
+  color: #94A3B8;
+  border: 1px solid #2A3F55;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cat-btn.active {
+  background: #C9A84C;
+  color: #0D1B2A;
+  border-color: #C9A84C;
+  font-weight: bold;
+}
+
+.cat-btn:hover:not(.active) { background: #2A3F55; color: #FFF; }
+
+.card-container {
+  width: 100%;
+  max-width: 620px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: #1A2F45;
+  border: 1px solid #2A3F55;
+  border-radius: 16px;
+  padding: 28px 24px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-category {
+  color: #C9A84C;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.card-question {
+  font-size: 17px;
+  line-height: 1.75;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  white-space: pre-line;
+}
+
+.countdown-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0;
+}
+
+.countdown-circle {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.countdown-circle svg {
+  position: absolute;
+  top: 0; left: 0;
+  transform: rotate(-90deg);
+}
+
+.countdown-circle circle {
+  fill: none;
+  stroke: #2A3F55;
+  stroke-width: 4;
+}
+
+.countdown-circle .progress {
+  stroke: #C9A84C;
+  stroke-dasharray: 125.6;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.1s linear;
+  stroke-linecap: round;
+}
+
+.countdown-num {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  font-weight: bold;
+  color: #C9A84C;
+}
+
+.countdown-label {
+  color: #94A3B8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.card-answer {
+  background: #0D2035;
+  border: 1px solid #C9A84C55;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-top: 12px;
+  display: none;
+  animation: fadeIn 0.35s ease;
+}
+
+.card-answer.show { display: block; }
+
+.card-answer-label {
+  color: #C9A84C;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.card-answer-text {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #FFFFFF;
+  white-space: pre-line;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+  max-width: 620px;
+  margin-bottom: 12px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: #C9A84C;
+  color: #0D1B2A;
+  flex: 1;
+  max-width: 180px;
+}
+
+.btn-primary:hover { background: #DDB85C; transform: translateY(-1px); }
+
+.btn-secondary {
+  background: #1A2F45;
+  color: #FFFFFF;
+  border: 1px solid #2A3F55;
+}
+
+.btn-secondary:hover { background: #2A3F55; }
+.btn-secondary.active { background: #C9A84C22; border-color: #C9A84C; color: #C9A84C; }
+
+.sub-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  max-width: 620px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.custom-cards-note {
+  color: #94A3B8;
+  font-size: 11px;
+  text-align: center;
+  margin-top: -18px;
+  margin-bottom: 20px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: #1A2F45;
+  border: 1px solid #2A3F55;
+  border-radius: 16px;
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  color: #C9A84C;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.modal .modal-sub {
+  color: #94A3B8;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+.modal label {
+  display: block;
+  color: #94A3B8;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+.modal select,
+.modal textarea,
+.modal input {
+  width: 100%;
+  background: #0D1B2A;
+  border: 1px solid #2A3F55;
+  border-radius: 8px;
+  color: #FFFFFF;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal textarea { min-height: 80px; }
+
+.modal select option { background: #1A2F45; }
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Custom cards list */
+.custom-list {
+  margin-top: 16px;
+  border-top: 1px solid #2A3F55;
+  padding-top: 16px;
+}
+
+.custom-list-title {
+  color: #94A3B8;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.custom-item {
+  background: #0D1B2A;
+  border: 1px solid #2A3F55;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.custom-item-text {
+  font-size: 12px;
+  color: #FFFFFF;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.custom-item-cat {
+  color: #C9A84C;
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.delete-btn:hover { color: #F97316; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94A3B8;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>USCPA FAR フラッシュカード</h1>
+  <p>パターンを見て根拠が出るまでの反射を鍛える — 移動中に流しっぱなしにする</p>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:2%"></div>
+</div>
+<div class="counter" id="counter">1 / 50</div>
+
+<div class="category-filter" id="categoryFilter">
+  <button class="cat-btn active" data-cat="all" onclick="filterCategory(this)">すべて</button>
+  <button class="cat-btn" data-cat="Lease" onclick="filterCategory(this)">Lease</button>
+  <button class="cat-btn" data-cat="Bond" onclick="filterCategory(this)">Bond</button>
+  <button class="cat-btn" data-cat="Revenue" onclick="filterCategory(this)">Revenue</button>
+  <button class="cat-btn" data-cat="Deferred Tax" onclick="filterCategory(this)">Deferred Tax</button>
+  <button class="cat-btn" data-cat="固定資産" onclick="filterCategory(this)">固定資産</button>
+  <button class="cat-btn" data-cat="CF" onclick="filterCategory(this)">CF計算書</button>
+  <button class="cat-btn" data-cat="連結" onclick="filterCategory(this)">連結</button>
+  <button class="cat-btn" data-cat="投資" onclick="filterCategory(this)">投資</button>
+  <button class="cat-btn" data-cat="退職給付" onclick="filterCategory(this)">退職給付</button>
+  <button class="cat-btn" data-cat="外貨" onclick="filterCategory(this)">外貨</button>
+  <button class="cat-btn" data-cat="政府・NFP" onclick="filterCategory(this)">政府・NFP</button>
+  <button class="cat-btn" data-cat="自分の弱点" onclick="filterCategory(this)">⭐ 自分の弱点</button>
+</div>
+
+<div class="card-container">
+  <div class="card" id="card">
+    <div class="card-category" id="cardCategory"></div>
+    <div class="card-question" id="cardQuestion"></div>
+    <div class="countdown-wrap" id="countdownWrap">
+      <div class="countdown-circle">
+        <svg viewBox="0 0 44 44" width="52" height="52">
+          <circle cx="22" cy="22" r="20"/>
+          <circle class="progress" id="countdownCircle" cx="22" cy="22" r="20"/>
+        </svg>
+        <div class="countdown-num" id="countdownNum">3</div>
+      </div>
+      <div class="countdown-label">根拠を口から出してみてください<br><span style="font-size:11px;color:#5A7A9A">詰まっても正解。それが記憶になる。</span></div>
+    </div>
+    <div class="card-answer" id="cardAnswer">
+      <div class="card-answer-label">◆ 正解の根拠</div>
+      <div class="card-answer-text" id="cardAnswerText"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-secondary" onclick="prevCard()">← 前へ</button>
+  <button class="btn btn-primary" onclick="nextCard()">次へ →</button>
+</div>
+
+<div class="sub-controls">
+  <button class="btn btn-secondary" id="autoBtn" onclick="toggleAuto()">▶ 自動再生</button>
+  <button class="btn btn-secondary" onclick="shuffleAndReset()">🔀 シャッフル</button>
+  <button class="btn btn-secondary" onclick="openModal()">＋ 弱点カード追加</button>
+</div>
+
+<div class="custom-cards-note">Step1の録音で見つけた弱点概念を「弱点カード追加」から登録できます</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal">
+    <h2>⭐ 自分の弱点カードを追加</h2>
+    <p class="modal-sub">Step1の録音・Gemini分析で見つけた弱点概念を登録してください</p>
+
+    <label>カテゴリ（任意）</label>
+    <input type="text" id="newCategory" placeholder="例：Lease、Bond、Revenue" value="自分の弱点"/>
+
+    <label>問題パターン</label>
+    <textarea id="newQuestion" placeholder="例：Lessee / Finance Lease / Modification 発生時&#10;Interest Expense の計算は？"></textarea>
+
+    <label>正解の根拠（日本語）</label>
+    <textarea id="newAnswer" placeholder="例：Prospective処理。変更日以降のみ影響。&#10;Year 1は元のLease Liabilityで計算。"></textarea>
+
+    <div class="modal-buttons">
+      <button class="btn btn-primary" onclick="addCard()" style="flex:1">追加する</button>
+      <button class="btn btn-secondary" onclick="closeModal()">閉じる</button>
+    </div>
+
+    <div class="custom-list" id="customList">
+      <div class="custom-list-title">登録済み弱点カード</div>
+      <div id="customCardsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== カードデータ =====
+const baseCards = [
+  // Lease
+  { id:1, category:"Lease", question:"Lessee / Finance Lease / 期中開始（4月）\nInterest Expense の計算は？", answer:"期首 Lease Liability × 実効利率\n= 年間 Interest Expense\n\n⚠️ 期中開始でも月割り不要\nDepreciation のみ月割り適用" },
+  { id:2, category:"Lease", question:"Lessee / Finance Lease\nLease Modification 発生時の処理は？", answer:"Prospective 処理\n（変更日以降のみ影響）\n\n⚠️ 遡及修正なし\n変更日以降の Lease Liability を再計算" },
+  { id:3, category:"Lease", question:"Lessee / Operating Lease\nLease 費用の計算方法は？", answer:"契約期間で均等按分（直線法）\n\n⚠️ 実際の支払額・支払時期とは無関係\n= Straight-line Lease Cost" },
+  { id:4, category:"Lease", question:"Lessor / Sales-Type Lease\n収益認識のタイミングは？", answer:"リース開始日に\n売上・売上原価を一括認識\n\nInterest Income は期間按分" },
+  { id:5, category:"Lease", question:"Right-of-Use Asset の\n初期測定に含まれるものは？", answer:"Lease Liability\n＋ 前払いリース料\n＋ 初期直接費用（Initial Direct Costs）" },
+  // Bond
+  { id:6, category:"Bond", question:"Bond Discount / 実効金利法\nInterest Expense の計算は？", answer:"期首 Carrying Value × 実効利率\n= Interest Expense\n\n⚠️ Coupon Rate ではない\n差額が Discount 償却額" },
+  { id:7, category:"Bond", question:"Bond Premium / 実効金利法\n各期の Premium 償却額は？", answer:"Cash Interest（額面 × 表面利率）\n－ Interest Expense（CV × 実効利率）\n= Premium Amortization" },
+  { id:8, category:"Bond", question:"Bond の早期償還\n損益の認識は？", answer:"Carrying Value − 買戻し価格\n= Gain（＋）/ Loss（－）\n\n即時に P/L 計上" },
+  { id:9, category:"Bond", question:"Bond 発行コスト（Issuance Cost）\nの処理は？", answer:"Carrying Value から控除\n（ASC 835-30）\n\n⚠️ 資産計上しない\n実効利率に影響" },
+  { id:10, category:"Bond", question:"Zero-Coupon Bond の\nInterest Expense は？", answer:"期首 Carrying Value × 実効利率\n\n⚠️ 現金支払いなし\n全額が Discount 償却額" },
+  // Revenue
+  { id:11, category:"Revenue", question:"ASC 606 / Step3\nVariable Consideration を取引価格に含める条件は？", answer:"Constraint（制約条件）考慮後\n大幅な収益取消しが\n起こらないと判断できる範囲のみ" },
+  { id:12, category:"Revenue", question:"Contract Modification /\n別個の財・サービスあり の処理は？", answer:"新規契約として処理\n残存履行義務に影響なし\n= Prospective 処理" },
+  { id:13, category:"Revenue", question:"Contract Modification /\n別個の財・サービスなし の処理は？", answer:"既存契約の修正として処理\n\n累積キャッチアップ or\n残存期間で見直し（Prospective）" },
+  { id:14, category:"Revenue", question:"Bill-and-Hold Arrangement\n収益認識の条件は？", answer:"①顧客が要請\n②商品が識別可能\n③即時引渡し可能\n④顧客に移転済み\n\n4条件すべて満たす場合のみ認識" },
+  { id:15, category:"Revenue", question:"Principal vs Agent\n収益認識の違いは？", answer:"Principal → 総額認識\nAgent → 手数料（純額）のみ\n\n判断基準：財・サービスの支配を\n顧客移転前に持つか否か" },
+  // Deferred Tax
+  { id:16, category:"Deferred Tax", question:"Temporary Difference /\nDTA vs DTL の判定は？", answer:"将来の課税所得を\n✅ 増やす → DTL（負債）\n✅ 減らす → DTA（資産）" },
+  { id:17, category:"Deferred Tax", question:"税率変更時の\nDeferred Tax の処理は？", answer:"変更が法的に成立した期に再測定\n\n差額は Income Tax Expense or Benefit\nとして P/L 計上" },
+  { id:18, category:"Deferred Tax", question:"Valuation Allowance の\n設定基準は？", answer:"「More likely than not」（50%超）で\nDTA を回収できない場合に設定\n\n設定額は DTA 残高の一部 or 全部" },
+  { id:19, category:"Deferred Tax", question:"Permanent Difference の\nDeferred Tax への影響は？", answer:"DTA / DTL 不発生\n\n課税所得と会計利益の永続的な差異\n例：交際費超過額・配当受取免税" },
+  { id:20, category:"Deferred Tax", question:"NOL Carryforward の\n会計処理は？", answer:"DTA として計上\n\n回収可能性の検討で\nValuation Allowance も考慮" },
+  // 固定資産
+  { id:21, category:"固定資産", question:"資産の減損テスト（ASC 360）\nStep1 の判定基準は？", answer:"Carrying Value\n＞ Undiscounted Future Cash Flows\n\n→ 減損あり（Step2 へ進む）" },
+  { id:22, category:"固定資産", question:"減損損失の測定は？", answer:"Carrying Value − Fair Value\n= Impairment Loss\n\n⚠️ 一度認識した減損は\n原則として戻し入れ不可" },
+  { id:23, category:"固定資産", question:"資本的支出 vs 収益的支出\nの判定基準は？", answer:"資本化：耐用年数延長・能力増加\n費用処理：現状維持・修繕\n\n金額的重要性も考慮" },
+  { id:24, category:"固定資産", question:"二倍定率法（DDB）の\n計算式は？", answer:"期首 Carrying Value\n× (2 ÷ 耐用年数)\n= 減価償却費\n\n⚠️ 残存価値は使わない（最終年のみ調整）" },
+  { id:25, category:"固定資産", question:"資産除去費用（ARO）の\n認識方法は？", answer:"資産取得時に Fair Value で ARO（負債）を認識\n\n対応コストを資産に加算し\n耐用年数で減価償却" },
+  // CF
+  { id:26, category:"CF", question:"間接法 / 営業 CF の\n主な調整項目は？", answer:"【加算】減価償却費・のれん償却\n【加算】売掛金減少・買掛金増加\n【減算】売掛金増加・買掛金減少\n【減算】固定資産売却 Gain" },
+  { id:27, category:"CF", question:"US GAAP /\n利息・配当の CF 区分は？", answer:"利息支払い → 営業 CF\n利息受取り → 営業 CF\n配当受取り → 営業 CF\n配当支払い → 財務 CF" },
+  { id:28, category:"CF", question:"有形固定資産の取得\nCF の区分は？", answer:"投資 CF（流出）\n\n⚠️ Finance Lease の\n元本返済は財務 CF" },
+  { id:29, category:"CF", question:"非現金取引\nCF 計算書での開示は？", answer:"CF 本体には含めない\n\n別途、補足情報として開示\n例：株式発行による資産取得" },
+  { id:30, category:"CF", question:"Gain on Sale of Equipment\n間接法での調整は？", answer:"営業 CF から控除（減算）\n\n売却収入（全額）は投資 CF に計上\n\n⚠️ 二重計上防止のため" },
+  // 連結
+  { id:31, category:"連結", question:"Goodwill の計算式は？", answer:"取得対価\n＋ 非支配持分（NCI）の FV\n－ 識別可能純資産の FV\n= Goodwill" },
+  { id:32, category:"連結", question:"Bargain Purchase（負ののれん）\nの処理は？", answer:"識別可能純資産 FV\n＞ 取得対価 ＋ NCI\n\n→ 再計測後、差額を即時に利益認識" },
+  { id:33, category:"連結", question:"段階取得（Step Acquisition）\nの処理は？", answer:"既保有持分を FV で再測定\n差額を Gain / Loss に計上\n\n支配獲得日に全資産・負債を FV 測定" },
+  { id:34, category:"連結", question:"連結 / 内部取引利益の消去\nDown-stream vs Up-stream の違いは？", answer:"Down-stream（親→子）：\n100% 消去・NCI 調整なし\n\nUp-stream（子→親）：\n100% 消去・持分比率で NCI 調整" },
+  { id:35, category:"連結", question:"VIE（変動持分事業体）\n連結判定の基準は？", answer:"Primary Beneficiary が連結\n\n判定：損失吸収の大部分\nOR 利益享受の大部分\nを得るエンティティ" },
+  // 投資
+  { id:36, category:"投資", question:"Trading Securities\n評価差額の処理は？", answer:"期末 FV で評価\n\n評価差額 → Net Income（P/L 計上）" },
+  { id:37, category:"投資", question:"AFS Securities\n評価差額の処理は？", answer:"期末 FV で評価\n\n評価差額 → OCI\n（税効果考慮後）" },
+  { id:38, category:"投資", question:"HTM Securities\n評価方法は？", answer:"償却原価法\n\n⚠️ FV 変動は原則認識しない\n減損時のみ FV 評価" },
+  { id:39, category:"投資", question:"持分法（Equity Method）\n適用基準は？", answer:"議決権 20〜50% が目安\n\n本質的判断：\nSignificant Influence の有無" },
+  { id:40, category:"投資", question:"持分法 / Investment 残高の\n計算式は？", answer:"取得原価\n＋ 持分利益（損失）\n－ 受取配当\n± 減損・その他調整" },
+  // 退職給付
+  { id:41, category:"退職給付", question:"PBO（予測給付債務）の\n主な増減要因は？", answer:"【増加】Service Cost\n【増加】Interest Cost\n【増加】Actuarial Loss\n【減少】Benefit 支払\n【減少】Actuarial Gain" },
+  { id:42, category:"退職給付", question:"Pension Expense の\n構成要素は？", answer:"Service Cost\n＋ Interest Cost\n－ Expected Return on Plan Assets\n± Prior Service Cost 償却\n± Net Actuarial Gain/Loss 償却" },
+  { id:43, category:"退職給付", question:"Prior Service Cost の\n処理方法は？", answer:"発生時：OCI 計上\n↓\n残存勤務期間で償却\n→ P/L へ振替（Pension Expense）" },
+  { id:44, category:"退職給付", question:"Corridor Approach /\n償却が必要になる条件は？", answer:"未認識差異が\n「10% × MAX(PBO, Plan Assets FV)」\nを超えた場合\n\n超過分を残存勤務期間で償却" },
+  { id:45, category:"退職給付", question:"Funded Status の\n計算と表示は？", answer:"Plan Assets FV − PBO\n\n正（＋）→ Over funded = 資産\n負（－）→ Under funded = 負債\n\nB/S に純額で表示" },
+  // 外貨
+  { id:46, category:"外貨", question:"外貨建取引 / 期末換算レート\n貨幣性・非貨幣性の区分は？", answer:"貨幣性 → 決算日レート\n非貨幣性 → 取引日レート\n\n貨幣性：現預金・売掛金・借入金\n非貨幣性：棚卸資産・固定資産" },
+  { id:47, category:"外貨", question:"Translation Adjustment（CTA）\nの処理は？", answer:"財務諸表換算差額 → OCI\n\n⚠️ P/L には計上しない\n処分時に P/L へ振替（Reclassification）" },
+  { id:48, category:"外貨", question:"Functional Currency の\n判定基準は？", answer:"主たる経済活動を行う通貨\n\n判断要素：\n・現金の主要通貨\n・販売価格の通貨\n・コスト・費用の通貨" },
+  // 政府・NFP
+  { id:49, category:"政府・NFP", question:"Modified Accrual /\n収益認識の基準は？", answer:"Measurable（測定可能）\n＋ Available（60 日以内に回収可能）\n\n両方満たす場合に認識" },
+  { id:50, category:"政府・NFP", question:"NFP / Net Assets の分類は？\n（ASU 2016-14 以降）", answer:"With Donor Restrictions\nWithout Donor Restrictions\n\n⚠️ 2 分類（旧 3 分類から変更）" },
+];
+
+// ===== State =====
+let customCards = JSON.parse(localStorage.getItem('uscpa_custom_cards') || '[]');
+let allCards = [...baseCards, ...customCards];
+let filteredCards = [...allCards];
+let currentIndex = 0;
+let showingAnswer = false;
+let autoPlay = false;
+let autoTimer = null;
+let countdownInterval = null;
+let currentFilter = 'all';
+
+// ===== Init =====
+function init() {
+  shuffleArray(filteredCards);
+  showCard();
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function getFilteredCards() {
+  allCards = [...baseCards, ...customCards];
+  if (currentFilter === 'all') return [...allCards];
+  return allCards.filter(c => c.category === currentFilter);
+}
+
+function filterCategory(el) {
+  currentFilter = el.dataset.cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  filteredCards = getFilteredCards();
+  if (filteredCards.length === 0) {
+    showEmptyState();
+    return;
+  }
+  shuffleArray(filteredCards);
+  currentIndex = 0;
+  showCard();
+}
+
+function showEmptyState() {
+  stopCountdown();
+  document.getElementById('cardCategory').textContent = '';
+  document.getElementById('cardQuestion').textContent = 'このカテゴリにはまだカードがありません。\n「弱点カード追加」から登録してください。';
+  document.getElementById('countdownWrap').style.display = 'none';
+  document.getElementById('cardAnswer').classList.remove('show');
+  document.getElementById('counter').textContent = '0 / 0';
+  document.getElementById('progressBar').style.width = '0%';
+}
+
+function showCard() {
+  if (filteredCards.length === 0) { showEmptyState(); return; }
+  stopCountdown();
+  showingAnswer = false;
+  const card = filteredCards[currentIndex];
+  document.getElementById('cardCategory').textContent = card.category;
+  document.getElementById('cardQuestion').textContent = card.question;
+  document.getElementById('cardAnswerText').textContent = card.answer;
+  document.getElementById('cardAnswer').classList.remove('show');
+  document.getElementById('countdownWrap').style.display = 'flex';
+  updateProgress();
+  startCountdown();
+}
+
+function startCountdown() {
+  let remaining = 3.0;
+  const circle = document.getElementById('countdownCircle');
+  const numEl = document.getElementById('countdownNum');
+  const circumference = 125.6;
+  circle.style.strokeDashoffset = 0;
+  numEl.textContent = 3;
+
+  countdownInterval = setInterval(() => {
+    remaining -= 0.05;
+    const offset = circumference * (1 - remaining / 3);
+    circle.style.strokeDashoffset = Math.min(offset, circumference);
+    numEl.textContent = Math.max(Math.ceil(remaining), 0);
+    if (remaining <= 0) {
+      stopCountdown();
+      revealAnswer();
+    }
+  }, 50);
+}
+
+function stopCountdown() {
+  if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+}
+
+function revealAnswer() {
+  showingAnswer = true;
+  document.getElementById('cardAnswer').classList.add('show');
+  document.getElementById('countdownWrap').style.display = 'none';
+  if (autoPlay) {
+    autoTimer = setTimeout(() => nextCard(), 5000);
+  }
+}
+
+function nextCard() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  currentIndex = (currentIndex + 1) % filteredCards.length;
+  if (currentIndex === 0) shuffleArray(filteredCards);
+  showCard();
+}
+
+function prevCard() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  stopCountdown();
+  if (currentIndex > 0) {
+    currentIndex--;
+    showCard();
+  }
+}
+
+function shuffleAndReset() {
+  shuffleArray(filteredCards);
+  currentIndex = 0;
+  showCard();
+}
+
+function toggleAuto() {
+  autoPlay = !autoPlay;
+  const btn = document.getElementById('autoBtn');
+  if (autoPlay) {
+    btn.textContent = '⏸ 自動再生中';
+    btn.classList.add('active');
+    if (showingAnswer) autoTimer = setTimeout(() => nextCard(), 5000);
+  } else {
+    btn.textContent = '▶ 自動再生';
+    btn.classList.remove('active');
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+}
+
+function updateProgress() {
+  const total = filteredCards.length;
+  const current = currentIndex + 1;
+  document.getElementById('counter').textContent = `${current} / ${total}`;
+  document.getElementById('progressBar').style.width = `${(current / total) * 100}%`;
+}
+
+// ===== Modal =====
+function openModal() {
+  renderCustomList();
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function addCard() {
+  const category = document.getElementById('newCategory').value.trim() || '自分の弱点';
+  const question = document.getElementById('newQuestion').value.trim();
+  const answer = document.getElementById('newAnswer').value.trim();
+  if (!question || !answer) { alert('問題と根拠を入力してください'); return; }
+
+  const newCard = { id: Date.now(), category, question, answer, custom: true };
+  customCards.push(newCard);
+  localStorage.setItem('uscpa_custom_cards', JSON.stringify(customCards));
+
+  allCards = [...baseCards, ...customCards];
+  filteredCards = getFilteredCards();
+
+  document.getElementById('newQuestion').value = '';
+  document.getElementById('newAnswer').value = '';
+  renderCustomList();
+  updateProgress();
+}
+
+function deleteCustomCard(id) {
+  customCards = customCards.filter(c => c.id !== id);
+  localStorage.setItem('uscpa_custom_cards', JSON.stringify(customCards));
+  allCards = [...baseCards, ...customCards];
+  filteredCards = getFilteredCards();
+  if (currentIndex >= filteredCards.length) currentIndex = Math.max(0, filteredCards.length - 1);
+  renderCustomList();
+  updateProgress();
+}
+
+function renderCustomList() {
+  const container = document.getElementById('customCardsList');
+  if (customCards.length === 0) {
+    container.innerHTML = '<div style="color:#94A3B8;font-size:12px;padding:8px 0">まだ登録されていません</div>';
+    return;
+  }
+  container.innerHTML = customCards.map(c => `
+    <div class="custom-item">
+      <div class="custom-item-text">
+        <div class="custom-item-cat">${c.category}</div>
+        ${c.question.split('\n')[0]}
+      </div>
+      <button class="delete-btn" onclick="deleteCustomCard(${c.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>
